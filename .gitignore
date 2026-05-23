@@ -6,3 +6,11 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# Generated reports
+/reports/html/
+/reports/test-results/
+/reports/results.json
+
+# Environment
+.env
