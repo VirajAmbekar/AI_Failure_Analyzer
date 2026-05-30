@@ -1,35 +1,34 @@
-import Anthropic from '@anthropic-ai/sdk';
+const Anthropic = require('@anthropic-ai/sdk').default;
 
 const anthropic = new Anthropic({
   apiKey: process.env.CLAUDE_API_KEY,
 });
 
-export async function analyzeFailure(data) {
+async function analyzeFailure(data) {
+  const response = await anthropic.messages.create({
+    model: 'claude-sonnet-4-6',
+    max_tokens: 1000,
+    messages: [{
+      role: 'user',
+      content: `Analyze this automation failure.
 
- const response = await anthropic.messages.create({
-   model: "claude-sonnet-4",
-   max_tokens: 1000,
-   messages: [{
-      role: "user",
-      content: `
-      Analyze this automation failure.
+Error:
+${data.error}
 
-      Error:
-      ${data.error}
+Console logs:
+${JSON.stringify(data.logs, null, 2)}
 
-      Console logs:
-      ${data.logs}
+Network failures:
+${JSON.stringify(data.network, null, 2)}
 
-      Network failures:
-      ${data.network}
+Suggest:
+1. Root cause
+2. Is it flaky/app/test issue?
+3. Fix recommendation`
+    }]
+  });
 
-      Suggest:
-      1. Root cause
-      2. Is it flaky/app/test issue?
-      3. Fix recommendation
-      `
-   }]
- });
-
- return response.content;
+  return response.content[0]?.text ?? 'No analysis returned';
 }
+
+module.exports = { analyzeFailure };
